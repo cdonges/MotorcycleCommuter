@@ -1,0 +1,150 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # When updating Godot, replace the version and both SHA-512 checksums, which
+  # are listed in SHA512-SUMS.txt on the Godot release page.
+  GODOT_VERSION: "4.8"
+  GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+  TEMPLATES_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+
+jobs:
+  build:
+    name: Test and export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore Godot
+        id: godot
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ hashFiles('.github/workflows/build.yml') }}
+
+      - name: Download Godot and export templates
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          release="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          source="https://raw.githubusercontent.com/godotengine/godot/${GODOT_VERSION}-stable"
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o godot.zip "$release/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o templates.tpz "$release/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          echo "$GODOT_SHA512  godot.zip" | sha512sum --check
+          echo "$TEMPLATES_SHA512  templates.tpz" | sha512sum --check
+          mkdir -p "$HOME/godot" "$templates"
+          unzip -q godot.zip -d "$HOME/godot"
+          mv "$HOME/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$HOME/godot/godot"
+          curl -fsSL --retry 3 -o "$HOME/godot/GODOT_LICENSE.txt" "$source/LICENSE.txt"
+          curl -fsSL --retry 3 -o "$HOME/godot/GODOT_COPYRIGHT.txt" "$source/COPYRIGHT.txt"
+          unzip -qj templates.tpz -d "$templates" \
+            templates/version.txt \
+            templates/windows_release_x86_64.exe \
+            templates/linux_release.x86_64 \
+            templates/macos.zip \
+            templates/android_debug.apk
+          rm godot.zip templates.tpz
+
+      - name: Add Godot to PATH
+        run: echo "$HOME/godot" >> "$GITHUB_PATH"
+
+      - name: Import assets
+        run: godot --headless --path . --import
+
+      # The save-error tests deliberately log SQLite errors.
+      - name: Run tests
+        run: godot --headless --path . --script res://tests/prototype_test.gd
+
+      - name: Export Windows, Linux and macOS
+        run: |
+          mkdir -p build/windows build/linux build/macos
+          godot --headless --path . --export-release Windows
+          godot --headless --path . --export-release Linux
+          godot --headless --path . --export-release macOS
+
+      # Signed with a throwaway debug key: enough to install and test, but not
+      # for release. Each build has a new key, so uninstall the old one first.
+      - name: Export Android
+        run: |
+          keystore="$RUNNER_TEMP/debug.keystore"
+          "$JAVA_HOME_17_X64/bin/keytool" -genkeypair -keystore "$keystore" \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          mkdir -p build/android "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-${GODOT_VERSION}.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          SETTINGS
+          godot --headless --path . --export-debug Android
+
+      - name: Start the exported Linux build
+        run: |
+          timeout 120 build/linux/MotorcycleCommuter.x86_64 --headless --quit-after 120 2>&1 | tee "$RUNNER_TEMP/start.log"
+          ! grep -E "ERROR:|SCRIPT ERROR" "$RUNNER_TEMP/start.log"
+
+      - name: Check exports and package desktop builds
+        run: |
+          test -s build/windows/MotorcycleCommuter.exe
+          test -s build/windows/libgdsqlite.windows.template_release.x86_64.dll
+          test -s build/linux/libgdsqlite.linux.template_release.x86_64.so
+          test -s build/android/MotorcycleCommuter.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify build/android/MotorcycleCommuter.apk
+          mkdir dist
+          mv build/macos/MotorcycleCommuter.zip dist/MotorcycleCommuter-macos.zip
+          mv build/android/MotorcycleCommuter.apk dist/MotorcycleCommuter-android-debug.apk
+          mkdir licences
+          cp LICENSE licences/LICENSE.txt
+          cp addons/godot-sqlite/LICENSE.md licences/GODOT_SQLITE_LICENSE.md
+          cp "$HOME"/godot/GODOT_*.txt licences/
+          cp -r licences build/windows/
+          cp -r licences build/linux/
+          zip -qr dist/MotorcycleCommuter-macos.zip licences
+          (cd build/windows && zip -qr ../../dist/MotorcycleCommuter-windows.zip .)
+          tar -czf dist/MotorcycleCommuter-linux.tar.gz -C build/linux .
+          ls -lh dist
+
+      # Already compressed, so each file is uploaded as it is. The tar keeps the
+      # Linux build executable.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/MotorcycleCommuter-windows.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/MotorcycleCommuter-linux.tar.gz
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/MotorcycleCommuter-macos.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/MotorcycleCommuter-android-debug.apk
+          archive: false
+          if-no-files-found: error

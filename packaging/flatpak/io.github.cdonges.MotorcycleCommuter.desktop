@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Motorcycle Commuter
+Comment=Ride a motorcycle from Ipswich to Brisbane and back
+Exec=motorcycle-commuter
+Icon=io.github.cdonges.MotorcycleCommuter
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=motorcycle;motorbike;traffic;riding;Queensland;

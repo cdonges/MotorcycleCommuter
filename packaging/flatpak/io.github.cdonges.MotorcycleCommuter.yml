@@ -1,0 +1,41 @@
+# Packages the Linux build exported by .github/workflows/build.yml.
+id: io.github.cdonges.MotorcycleCommuter
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: motorcycle-commuter
+separate-locales: false
+
+finish-args:
+  - --socket=x11
+  - --share=ipc
+  - --socket=pulseaudio
+  - --device=dri
+
+build-options:
+  strip: false
+  no-debuginfo: true
+
+modules:
+  - name: motorcycle-commuter
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 game/MotorcycleCommuter.x86_64 game/MotorcycleCommuter.pck game/*.so -t /app/lib/motorcycle-commuter
+      - chmod 644 /app/lib/motorcycle-commuter/*.pck /app/lib/motorcycle-commuter/*.so
+      - install -d /app/bin
+      - ln -s ../lib/motorcycle-commuter/MotorcycleCommuter.x86_64 /app/bin/motorcycle-commuter
+      - install -Dm644 game/licences/* -t /app/share/licenses/$FLATPAK_ID
+      - install -Dm644 icon.svg /app/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg
+      - install -Dm644 $FLATPAK_ID.desktop -t /app/share/applications
+      - install -Dm644 $FLATPAK_ID.metainfo.xml -t /app/share/metainfo
+    sources:
+      - type: archive
+        path: ../../dist/MotorcycleCommuter-linux.tar.gz
+        strip-components: 0
+        dest: game
+      - type: file
+        path: ../../assets/icon/icon.svg
+      - type: file
+        path: io.github.cdonges.MotorcycleCommuter.desktop
+      - type: file
+        path: io.github.cdonges.MotorcycleCommuter.metainfo.xml

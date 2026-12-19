@@ -1,0 +1,27 @@
+# Godot-generated files
+.godot/
+*.translation
+
+# Local builds and exports
+build/
+dist/
+export.cfg
+
+# Local game data
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+commute-save.json
+commute-save.json.tmp
+
+# Signing credentials
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+.env
+.env.*

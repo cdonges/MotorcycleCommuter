@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.cdonges.MotorcycleCommuter</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>CC0-1.0 AND MIT AND ODbL-1.0</project_license>
+  <name>Motorcycle Commuter</name>
+  <summary>Ride a motorcycle from Ipswich to Brisbane and back</summary>
+  <developer id="io.github.cdonges">
+    <name>cdonges</name>
+  </developer>
+  <description>
+    <p>Commute by motorcycle from Collingwood Park in Ipswich to Newstead in Brisbane, Queensland, and ride home at night. The route follows a shortened version of the real roads, over the Centenary Bridge and through the Legacy Way tunnel, with motorway traffic that sometimes slows to a crawl.</p>
+    <p>This is an early, single-player prototype. Progress is saved as you ride. Map data © OpenStreetMap contributors.</p>
+  </description>
+  <launchable type="desktop-id">io.github.cdonges.MotorcycleCommuter.desktop</launchable>
+  <url type="homepage">https://github.com/cdonges/MotorcycleCommuter</url>
+  <url type="bugtracker">https://github.com/cdonges/MotorcycleCommuter/issues</url>
+  <supports>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-cartoon">mild</content_attribute>
+  </content_rating>
+  <releases>
+    <!-- The release workflow fills in the version and date from the tag. -->
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>
