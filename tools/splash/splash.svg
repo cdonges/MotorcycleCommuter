@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <title>Motorcycle Commuter</title>
+  <!-- Boot splash. Keep the title and rider inside x 260-1660 so that the
+       Cover stretch mode does not crop them on 4:3 screens. Rasterise with
+       tools/splash/generate_splash.gd. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2523d"/>
+      <stop offset=".3" stop-color="#f0603f"/>
+      <stop offset=".72" stop-color="#ffb04f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="960" cy="648" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffb04f" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Stroke letters on a 4 x 6 grid. -->
+    <path id="M" d="M0 6V0L2 3.4L4 0V6"/>
+    <path id="O" d="M2 0A2 2 0 0 1 4 2V4A2 2 0 0 1 0 4V2A2 2 0 0 1 2 0Z"/>
+    <path id="T" d="M0 0H4M2 0V6"/>
+    <path id="R" d="M0 6V0H2.3A1.6 1.6 0 0 1 2.3 3.2H0M2.1 3.2L4 6"/>
+    <path id="C" d="M3.73 1A2 2 0 0 0 0 2V4A2 2 0 0 0 3.73 5"/>
+    <path id="Y" d="M0 0L2 3L4 0M2 3V6"/>
+    <path id="L" d="M0 0V6H4"/>
+    <path id="E" d="M4 0H0V6H4M0 3H3.2"/>
+    <path id="U" d="M0 0V4A2 2 0 0 0 4 4V0"/>
+    <g id="title">
+      <g>
+        <use xlink:href="#M" x="0"/><use xlink:href="#O" x="6.2"/>
+        <use xlink:href="#T" x="12.4"/><use xlink:href="#O" x="18.6"/>
+        <use xlink:href="#R" x="24.8"/><use xlink:href="#C" x="31"/>
+        <use xlink:href="#Y" x="37.2"/><use xlink:href="#C" x="43.4"/>
+        <use xlink:href="#L" x="49.6"/><use xlink:href="#E" x="55.8"/>
+      </g>
+      <g transform="translate(6.2 8.6)">
+        <use xlink:href="#C" x="0"/><use xlink:href="#O" x="6.2"/>
+        <use xlink:href="#M" x="12.4"/><use xlink:href="#M" x="18.6"/>
+        <use xlink:href="#U" x="24.8"/><use xlink:href="#T" x="31"/>
+        <use xlink:href="#E" x="37.2"/><use xlink:href="#R" x="43.4"/>
+      </g>
+    </g>
+    <path id="skyline" d="M0 340V262h34v-34h40v50h24v-84h20l10-24 10 24h16v62h30v-28h44v56h60v-40h36v-58h44v46h22v-84h16v-26h8v26h20v100h26v-38h60v128z"/>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="960" cy="648" r="420" fill="url(#glow)"/>
+
+  <!-- Landscape in the icon's 512-unit coordinates, widened to the screen. -->
+  <g transform="translate(588.8 338) scale(1.45)">
+    <circle cx="256" cy="214" r="118" fill="#ffe9a8"/>
+    <g fill="#b4475a">
+      <use xlink:href="#skyline"/>
+      <use xlink:href="#skyline" transform="translate(1024 18) scale(-1 1)"/>
+      <use xlink:href="#skyline" transform="translate(0 18) scale(-1 1)"/>
+    </g>
+    <path fill="#3f7d55" d="M-420 330q160-30 330-10t346-2t354-14t320 18v80H-420z"/>
+    <rect x="-420" y="366" width="1360" height="160" fill="#2d3340"/>
+    <rect x="-420" y="366" width="1360" height="8" fill="#f4f1e6"/>
+    <path fill="#f4f1e6" d="M-390 456h104l-8 16h-104zM-202 456h104l-8 16h-104zM-16 456H88l-8 16H-24zM172 456h104l-8 16H164zM360 456h104l-8 16H352zM548 456h104l-8 16h-104zM736 456h104l-8 16h-104z"/>
+
+    <!-- Speed lines. -->
+    <g fill="none" stroke="#fff3d6" stroke-linecap="round" opacity=".75">
+      <path stroke-width="8" d="M-60 214H40"/>
+      <path stroke-width="6" d="M-110 262H56"/>
+      <path stroke-width="8" d="M-40 306H52"/>
+      <path stroke-width="5" d="M-150 340H60"/>
+    </g>
+
+    <!-- Rider, as in assets/icon/icon.svg. -->
+    <ellipse cx="256" cy="424" rx="190" ry="11" fill="#151922" opacity=".55"/>
+    <g fill="none" stroke="#151922" stroke-width="24">
+      <circle cx="138" cy="358" r="54"/>
+      <circle cx="376" cy="358" r="54"/>
+    </g>
+    <g fill="none" stroke="#c9d1da" stroke-width="7">
+      <circle cx="138" cy="358" r="39"/>
+      <circle cx="376" cy="358" r="39"/>
+    </g>
+    <circle cx="138" cy="358" r="12" fill="#c9d1da"/>
+    <circle cx="376" cy="358" r="12" fill="#c9d1da"/>
+    <path fill="none" stroke="#8b95a3" stroke-width="16" stroke-linecap="round" d="M138 358l92-18M376 358l-40-112"/>
+    <path fill="#3b4352" d="M204 292h116l-14 76q-4 14-18 14h-62q-14 0-18-14z"/>
+    <path fill="none" stroke="#c9d1da" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M288 336l-28 42h-76l-46 10"/>
+    <path fill="#e2342f" d="M78 246l22-10 104 22q24-30 66-28l66 4 34 30q8 8 2 18l-30 22-62 22q-34 8-58-18l-18-22-76-18q-34-6-50-22z"/>
+    <path fill="#ffffff" d="M226 268l118-8-18 22-66 18q-20 2-34-32z"/>
+    <path fill="#ffd34d" d="M356 250l20 18q6 8-2 14l-22-2z"/>
+    <path fill="#bfe3f2" d="M318 234l10-34q30 10 42 64z"/>
+    <path fill="none" stroke="#1f2a44" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" d="M176 240l78 32-30 72"/>
+    <path fill="none" stroke="#151922" stroke-width="24" stroke-linecap="round" d="M220 356h30"/>
+    <path fill="#2b5fb8" d="M150 244q-4-72 58-112 26-14 46 4 14 16 2 36l-50 76q-28 14-56-4z"/>
+    <path fill="none" stroke="#234f9b" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" d="M232 156l28 58 54 12"/>
+    <circle cx="320" cy="227" r="15" fill="#151922"/>
+    <circle cx="274" cy="108" r="48" fill="#ffffff"/>
+    <path fill="#e2342f" d="M227 98a48 48 0 0 1 90-12z"/>
+    <path fill="#151922" d="M280 98h41q5 22-6 38l-29-4q-12-16-6-34z"/>
+  </g>
+
+  <!-- Title: 20 px grid units, centred on x 960. -->
+  <g transform="translate(362 76) scale(20)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#title" transform="translate(.25 .35)" stroke="#1f2a44" stroke-width="1.9" opacity=".55"/>
+    <use xlink:href="#title" stroke="#1f2a44" stroke-width="1.9"/>
+    <use xlink:href="#title" stroke="#fff6e0" stroke-width="1.15"/>
+  </g>
+</svg>

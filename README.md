@@ -63,6 +63,10 @@ project in Godot. Houses, trucks, trees,
 poles, fences and signs are generated procedurally at runtime, using the shaders
 in `src/shaders` and the materials in `src/surfaces.gd`. The Blender tree model
 is currently unused.
+The splash screen shown while the game loads is drawn in
+`tools/splash/splash.svg`. After editing it, regenerate
+`assets/splash/splash.png` with
+`godot --headless --path . --script res://tools/splash/generate_splash.gd`.
 Engine, braking and crash effects are synthesised by the game. The engine
 revs change as gears shift automatically when accelerating or slowing down.
 Use W/Up to accelerate, S/Down to brake, and A/D or Left/Right to steer.

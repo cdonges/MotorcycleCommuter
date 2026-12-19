@@ -5,6 +5,10 @@ config_version=5
 config/name="Motorcycle Commuter"
 run/main_scene="res://main.tscn"
 config/icon="res://assets/icon/icon.svg"
+boot_splash/bg_color=Color(0.176, 0.2, 0.251, 1)
+boot_splash/image="res://assets/splash/splash.png"
+boot_splash/stretch_mode=4
+boot_splash/minimum_display_time=1500
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]
