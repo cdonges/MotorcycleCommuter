@@ -142,8 +142,10 @@ godot --headless --path . --script res://tests/prototype_test.gd
 ## Builds
 
 GitHub Actions runs the prototype checks and exports the game for every push to
-`main` and every pull request; see [build.yml](.github/workflows/build.yml). To
-download a build, open the run on the Actions tab and choose one of its artifacts:
+`main` and every pull request; see [build.yml](.github/workflows/build.yml).
+Download a released build from the
+[Releases page](https://github.com/cdonges/MotorcycleCommuter/releases), or the
+latest development build from a run on the Actions tab:
 
 - **Windows** (x86-64): extract the zip and run `MotorcycleCommuter.exe`.
 - **Linux** (x86-64): extract the archive and run `MotorcycleCommuter.x86_64`.
@@ -157,9 +159,6 @@ The same presets in `export_presets.cfg` can be used from Project > Export in
 Godot once its export templates are installed.
 
 ## Install with Flatpak (Linux)
-
-> The Flatpak repository has not been published yet. These commands will work
-> after the first release; until then, use a Linux build from GitHub Actions.
 
 1. [Install Flatpak](https://flatpak.org/setup/) if your distribution does not
    include it.
@@ -187,14 +186,15 @@ flatpak uninstall --user io.github.cdonges.MotorcycleCommuter
 The Flatpak keeps its own save, separate from other Linux builds. Uninstalling
 keeps the save unless you add `--delete-data`.
 
-### Publish a Flatpak release
+### Publish a release
 
 Pushing a version tag runs [release.yml](.github/workflows/release.yml), which
-tests and builds the game, signs the Flatpak and publishes it to GitHub Pages:
+tests and builds the game, attaches the builds to a GitHub release, signs the
+Flatpak and publishes it to GitHub Pages:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 Use a higher version each time. The repository keeps the newest version and the
@@ -210,11 +210,9 @@ four before it. Before the first release, in the GitHub repository settings:
 
 - Fatal crashes, which restart the day at home after a larger penalty.
 - SQLite persistence for future game settings.
-- Installers and signed releases for Windows, Linux, macOS and Android.
-- Linux AppImage and a signed Flatpak repository hosted on GitHub Pages at
-  `https://cdonges.github.io/MotorcycleCommuter/`.
+- Installers and signed builds for Windows, macOS and Android.
+- Linux AppImage.
 
-The Flatpak repository, installers and automated releases are not yet available.
 See the [full game plan](PLAN.md) for gameplay, tooling and release details.
 
 ## Licence
