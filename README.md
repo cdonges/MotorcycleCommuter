@@ -31,7 +31,7 @@ can also run on Android, where tree density, anti-aliasing and shadows are reduc
 
 Speeding past a patrol starts a police chase, a crash-free round trip earns a wage,
 and two faster motorcycles can be bought; see [Money, police and motorcycles](#money-police-and-motorcycles).
-It does **not** yet have settings, fatal crashes or installers.
+It does **not** yet have settings or fatal crashes.
 The traffic and roadside scenery are placeholders.
 
 ## Screenshots
@@ -159,9 +159,11 @@ Download a released build from the
 [Releases page](https://github.com/cdonges/MotorcycleCommuter/releases), or the
 latest development build from a run on the Actions tab:
 
-- **Windows** (x86-64): extract the zip and run `MotorcycleCommuter.exe`.
+- **Windows** (x86-64): run `MotorcycleCommuter-windows-installer.exe`, or
+  extract the zip and run `MotorcycleCommuter.exe`.
 - **Linux** (x86-64): extract the archive and run `MotorcycleCommuter.x86_64`.
-- **macOS** (Intel and Apple silicon): extract the zip and open the app. It is not
+- **macOS** (Intel and Apple silicon): open `MotorcycleCommuter-macos.dmg`, or
+  extract the zip and open the app. It is not
   notarised, so macOS blocks it until you allow it in Privacy & Security.
 - **Android** (arm64 and x86-64): install the APK. It is a debug build signed with
   a temporary key, so uninstall the previous build first; this deletes its save.
@@ -222,7 +224,7 @@ four before it. Before the first release, in the GitHub repository settings:
 
 - Fatal crashes, which restart the day at home after a larger penalty.
 - SQLite persistence for future game settings.
-- Installers and signed builds for Windows, macOS and Android.
+- Signed builds for Windows, macOS and Android.
 - Linux AppImage.
 
 See the [full game plan](PLAN.md) for gameplay, tooling and release details.

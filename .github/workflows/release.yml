@@ -1,7 +1,7 @@
 name: Release
 
 # When a tag such as v0.1.0 is pushed, attaches the Windows, Linux, macOS and
-# Android builds to a GitHub release and publishes the Flatpak repository to
+# Android builds and desktop installers to a GitHub release and publishes the Flatpak repository to
 # GitHub Pages. The Flatpak needs Pages set to deploy from GitHub Actions, and
 # a github-pages environment that allows v* tags and holds FLATPAK_GPG_PRIVATE_KEY.
 on:
@@ -52,8 +52,8 @@ jobs:
           fi
           mapfile -t files < <(find dist -type f | sort)
           printf '%s\n' "${files[@]}"
-          if [ "${#files[@]}" -ne 4 ]; then
-            echo "::error::Expected 4 builds, found ${#files[@]}"
+          if [ "${#files[@]}" -ne 6 ]; then
+            echo "::error::Expected 6 builds, found ${#files[@]}"
             exit 1
           fi
           # Re-running the job replaces the builds instead of failing.

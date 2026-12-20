@@ -126,25 +126,80 @@ jobs:
           tar -czf dist/MotorcycleCommuter-linux.tar.gz -C build/linux .
           ls -lh dist
 
+      - name: Install NSIS
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends nsis
+
+      - name: Package Windows installer
+        run: |
+          makensis \
+            -DSOURCEDIR="$PWD/build/windows" \
+            -DOUTFILE="$PWD/dist/MotorcycleCommuter-windows-installer.exe" \
+            packaging/windows/motorcycle-commuter.nsi
+          test -s dist/MotorcycleCommuter-windows-installer.exe
+
       # Already compressed, so each file is uploaded as it is. The tar keeps the
       # Linux build executable.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: MotorcycleCommuter-windows.zip
           path: dist/MotorcycleCommuter-windows.zip
           archive: false
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: MotorcycleCommuter-windows-installer.exe
+          path: dist/MotorcycleCommuter-windows-installer.exe
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MotorcycleCommuter-linux.tar.gz
           path: dist/MotorcycleCommuter-linux.tar.gz
           archive: false
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: MotorcycleCommuter-macos.zip
           path: dist/MotorcycleCommuter-macos.zip
           archive: false
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: MotorcycleCommuter-android-debug.apk
           path: dist/MotorcycleCommuter-android-debug.apk
+          archive: false
+          if-no-files-found: error
+
+  macos-installer:
+    name: Package macOS DMG
+    needs: build
+    runs-on: macos-14
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: MotorcycleCommuter-macos.zip
+          path: dist
+          skip-decompress: true
+
+      - name: Create macOS DMG
+        run: |
+          mkdir -p dmg-content
+          ditto -xk dist/MotorcycleCommuter-macos.zip dmg-content
+          test -n "$(find dmg-content -type d -name '*.app' -print -quit)"
+          hdiutil create \
+            -volname "Motorcycle Commuter" \
+            -srcfolder dmg-content \
+            -ov \
+            -format UDZO \
+            dist/MotorcycleCommuter-macos.dmg
+          test -s dist/MotorcycleCommuter-macos.dmg
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MotorcycleCommuter-macos.dmg
+          path: dist/MotorcycleCommuter-macos.dmg
           archive: false
           if-no-files-found: error
