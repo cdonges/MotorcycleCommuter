@@ -742,7 +742,7 @@ func _ambulance_traffic_clear(lateral: float, z: float) -> bool:
 		var car_route_distance := ROUTE_LENGTH - travel if returning else travel
 		var car_returning := not returning if oncoming else returning
 		var car_lateral := _vehicle_lateral(i, car_route_distance, car_returning)
-		var half_width := TRAFFIC_COLLISION_LIMITS[_vehicle_type(i)].x + 1.2
+		var half_width: float = TRAFFIC_COLLISION_LIMITS[_vehicle_type(i)].x + 1.2
 		if absf(car_lateral - lateral) < half_width:
 			return false
 	return true
