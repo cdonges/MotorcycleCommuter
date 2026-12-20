@@ -26,6 +26,8 @@ const AMBULANCE_START_Z := 70.0
 const AMBULANCE_STOP_Z := -1.5
 const AMBULANCE_OFFSET := 3.0
 const AMBULANCE_FLASH_PERIOD := 0.5
+const AMBULANCE_LATERAL_SPEED := 4.5
+const AMBULANCE_TRAFFIC_CLEARANCE := 5.0
 # Money, in dollars. Wages need a whole crash-free round trip.
 const WAGE := 300
 const CRASH_REPAIR_COST := 100
@@ -123,6 +125,7 @@ var wreck: Node3D
 var fallen_rider: Node3D
 var ambulance: Node3D
 var ambulance_flash := 0.0
+var ambulance_lateral := 0.0
 var ambulance_lights: Array[StandardMaterial3D] = []
 var crash_remaining := 0.0
 # Plays as the rider walks into work or home, after the ride and before the next leg.
@@ -716,6 +719,7 @@ func _crash() -> void:
 	fallen_rider.show()
 	bike.hide()
 	wreck.position = Vector3(player_x, 0.0, 0.0)
+	ambulance_lateral = player_x
 	wreck.show()
 	for action in touch_inputs:
 		touch_inputs[action] = false
@@ -727,6 +731,37 @@ func _crash() -> void:
 	message.text = "Crash! Repairs cost $%d.\nThe ride will restart shortly." % repair
 	_update_hud()
 	_save_in_background()
+
+
+func _ambulance_traffic_clear(lateral: float, z: float) -> bool:
+	for i in cars.size():
+		if is_inf(car_offsets[i]) or absf(car_offsets[i] - z) > AMBULANCE_TRAFFIC_CLEARANCE:
+			continue
+		var oncoming := _is_oncoming(i)
+		var travel := distance + car_offsets[i]
+		var car_route_distance := ROUTE_LENGTH - travel if returning else travel
+		var car_returning := not returning if oncoming else returning
+		var car_lateral := _vehicle_lateral(i, car_route_distance, car_returning)
+		var half_width := TRAFFIC_COLLISION_LIMITS[_vehicle_type(i)].x + 1.2
+		if absf(car_lateral - lateral) < half_width:
+			return false
+	return true
+
+
+func _ambulance_target_lateral(z: float) -> float:
+	var desired := wreck.position.x + AMBULANCE_OFFSET
+	var candidates: Array[float] = [
+		desired,
+		desired - 3.6,
+		desired + 3.6,
+		wreck.position.x,
+		desired - 7.2,
+		desired + 7.2
+	]
+	for lateral in candidates:
+		if _ambulance_traffic_clear(lateral, z):
+			return lateral
+	return desired
 
 
 ## Brings an ambulance in from behind, stops it beside the wreck, takes the rider
@@ -752,8 +787,11 @@ func _update_ambulance(delta: float) -> void:
 		fallen_rider.hide()
 		if not message.text.begins_with("Save failed: "):
 			message.text = message.text.replace("The ride will restart shortly.", "The ambulance has taken the rider away.")
-	# Alongside the wreck, towards the middle of the road.
-	ambulance.position = Vector3(wreck.position.x + AMBULANCE_OFFSET, 0.0, z)
+	# Stay in a road lane and move aside if a nearby vehicle blocks the desired lane.
+	var target_lateral := _ambulance_target_lateral(z)
+	ambulance_lateral = move_toward(ambulance_lateral, target_lateral, AMBULANCE_LATERAL_SPEED * delta)
+	ambulance.position = Vector3(ambulance_lateral, 0.0, z)
+	ambulance.rotation.y = route.heading_at(_route_position()) + (PI if returning else 0.0)
 	ambulance.show()
 	var blue_phase := fposmod(ambulance_flash, AMBULANCE_FLASH_PERIOD) < AMBULANCE_FLASH_PERIOD / 2.0
 	ambulance_lights[0].emission_energy_multiplier = 0.0 if blue_phase else 3.0

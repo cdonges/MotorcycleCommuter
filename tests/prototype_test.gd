@@ -132,6 +132,7 @@ func _run_tests() -> void:
 	load_game_Version1Database_UpgradesKeepingProgress(game)
 	update_gear_Upshift_DropsSpeedALittleWithoutShiftingBack(game)
 	physics_process_Crash_AmbulanceCollectsTheRiderThenLeaves(game)
+	ambulance_CrashRoute_MoveAroundNearbyTraffic(game)
 	ambulance_Built_StandsOnTheRoadWithFlashingBeacons(game)
 	patrol_vehicle_CarAndMotorcycle_FlashTheSameBeaconsUpCloseAndFarAway(game)
 	police_reset_ManyLegs_UsesBothCarsAndMotorcycles(game)
@@ -2249,6 +2250,18 @@ func physics_process_Crash_AmbulanceCollectsTheRiderThenLeaves(game: Node) -> vo
 	_check(not game.ambulance.visible and game.fallen_rider.visible, "Clearing a crash resets the scene")
 	# Let the saves the crashes started finish before later tests change the save path.
 	game.save_game.finish()
+
+
+func ambulance_CrashRoute_MoveAroundNearbyTraffic(game: Node) -> void:
+	game._new_game()
+	game.distance = 3000.0
+	game.player_x = 0.0
+	game._crash()
+	game.car_offsets[2] = game.AMBULANCE_STOP_Z
+	game.ambulance_lateral = game.wreck.position.x + game.AMBULANCE_OFFSET
+	var target := game._ambulance_target_lateral(game.AMBULANCE_STOP_Z)
+	_check(target != game.wreck.position.x + game.AMBULANCE_OFFSET, "The ambulance chooses a clear lane beside nearby traffic")
+	_check(game._ambulance_traffic_clear(target, game.AMBULANCE_STOP_Z), "The selected ambulance lane is clear")
 
 
 func ambulance_Built_StandsOnTheRoadWithFlashingBeacons(game: Node) -> void:
