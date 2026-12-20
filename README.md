@@ -34,6 +34,14 @@ and two faster motorcycles can be bought; see [Money, police and motorcycles](#m
 It does **not** yet have settings, fatal crashes or installers.
 The traffic and roadside scenery are placeholders.
 
+## Screenshots
+
+| Start menu | Highway riding |
+| --- | --- |
+| ![Motorcycle Commuter start menu](assets/screenshots/menu.png) | ![Motorcycle Commuter highway ride](assets/screenshots/highway.png) |
+
+The start menu and an outbound ride on the Western Freeway.
+
 ## Run
 
 1. Install the standard (non-.NET) edition of Godot 4.8.
