@@ -2259,7 +2259,7 @@ func ambulance_CrashRoute_MoveAroundNearbyTraffic(game: Node) -> void:
 	game._crash()
 	game.car_offsets[2] = game.AMBULANCE_STOP_Z
 	game.ambulance_lateral = game.wreck.position.x + game.AMBULANCE_OFFSET
-	var target := game._ambulance_target_lateral(game.AMBULANCE_STOP_Z)
+	var target: float = game._ambulance_target_lateral(game.AMBULANCE_STOP_Z)
 	_check(target != game.wreck.position.x + game.AMBULANCE_OFFSET, "The ambulance chooses a clear lane beside nearby traffic")
 	_check(game._ambulance_traffic_clear(target, game.AMBULANCE_STOP_Z), "The selected ambulance lane is clear")
 
